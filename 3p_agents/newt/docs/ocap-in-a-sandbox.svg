@@ -47,5 +47,15 @@ C6a: "Ocap in a sandbox" — the sandbox decides where the agent's packets go
   <g id="scene1"></g>
   <g id="scene2"></g>
   <g id="scene3"></g>
-  <g id="scene4"></g>
+  <g id="scene4">
+    <rect x="150" y="120" width="110" height="26" rx="6" fill="var(--grant)"/>
+    <text x="205" y="138" class="label" font-size="13" text-anchor="middle">browser.read</text>
+    <rect x="150" y="152" width="112" height="26" rx="6" fill="var(--grant)"/>
+    <text x="206" y="170" class="label" font-size="13" text-anchor="middle">browser.click</text>
+    <rect x="150" y="184" width="148" height="26" rx="6" fill="var(--grant)"/>
+    <text x="224" y="202" class="label" font-size="13" text-anchor="middle">computer.observe</text>
+    <text x="30" y="236" class="label" font-size="18" fill="var(--wall)">wall: where</text>
+    <text x="430" y="150" class="label" font-size="18" fill="var(--grant)">grants: what</text>
+    <text x="480" y="500" class="caption" text-anchor="middle">Use both. Each covers what the other cannot see.</text>
+  </g>
 </svg>
