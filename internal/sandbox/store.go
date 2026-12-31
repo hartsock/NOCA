@@ -603,6 +603,9 @@ func baseImageForCreateOptions(opts CreateOptions) string {
 		if opts.Runtime == sandboxpkg.RuntimeCodex {
 			return sandboxpkg.CodexSandboxBaseImage
 		}
+		if opts.Runtime == sandboxpkg.RuntimeNewt {
+			return sandboxpkg.NewtSandboxBaseImage
+		}
 		return sandboxpkg.AWSSandboxBaseImage
 	}
 	if opts.Runtime == sandboxpkg.RuntimeCodex {

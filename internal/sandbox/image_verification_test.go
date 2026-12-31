@@ -192,6 +192,7 @@ func TestManagedCreateKeepsCodexSignatureScope(t *testing.T) {
 		{name: "codex", opts: CreateOptions{Runtime: sandboxpkg.RuntimeCodex}},
 		{name: "explicit local Codex image", opts: CreateOptions{Runtime: sandboxpkg.RuntimeCodex, AgentImage: sandboxpkg.CodexSandboxBaseImage}},
 		{name: "AWS codex", opts: CreateOptions{AWS: true, Runtime: sandboxpkg.RuntimeCodex}},
+		{name: "AWS newt", opts: CreateOptions{AWS: true, Runtime: sandboxpkg.RuntimeNewt}},
 		{name: "newt", opts: CreateOptions{Runtime: sandboxpkg.RuntimeNewt}},
 		{name: "explicit local newt image", opts: CreateOptions{Runtime: sandboxpkg.RuntimeNewt, AgentImage: sandboxpkg.NewtSandboxBaseImage}},
 	} {

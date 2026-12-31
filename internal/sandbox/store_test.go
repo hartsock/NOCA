@@ -1055,6 +1055,13 @@ func TestManagerRequiresCodexForKnownImage(t *testing.T) {
 	if got := selectedBaseImageForCreateOptions(CreateOptions{Runtime: sandboxpkg.RuntimeCodex}); got != want {
 		t.Fatalf("default Codex image = %q, want %q", got, want)
 	}
+	if got := selectedBaseImageForCreateOptions(CreateOptions{AWS: true, Runtime: sandboxpkg.RuntimeCodex}); got != want {
+		t.Fatalf("AWS Codex image = %q, want %q", got, want)
+	}
+	const wantNewt = "noca-newt:local"
+	if got := selectedBaseImageForCreateOptions(CreateOptions{AWS: true, Runtime: sandboxpkg.RuntimeNewt}); got != wantNewt {
+		t.Fatalf("AWS newt image = %q, want %q", got, wantNewt)
+	}
 }
 
 func TestManagerRequiresNewtForKnownNewtImage(t *testing.T) {
