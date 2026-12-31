@@ -746,7 +746,7 @@ noca sandbox create --name my-sandbox
 noca sandbox link my-sandbox <registered-target>
 ```
 
-BYOVM service packages are cached under `~/.noca/cache/services/`. Set `noca_services_version` to pin a default service package, or pass `--service-tag v0.0.6` to `noca vm add` / `noca vm create` for a one-off override. The flag accepts either `v0.0.6` or `0.0.6`; when `noca_services_version` is unset, `noca vm add` resolves the latest compatible published service release. During provisioning, the installer starts the packaged service binaries directly, and the packaged launch scripts provision or reuse the host browser runtime on the target.
+BYOVM service packages are cached under `~/.newt/noca/cache/services/`. Set `noca_services_version` to pin a default service package, or pass `--service-tag v0.0.6` to `noca vm add` / `noca vm create` for a one-off override. The flag accepts either `v0.0.6` or `0.0.6`; when `noca_services_version` is unset, `noca vm add` resolves the latest compatible published service release. During provisioning, the installer starts the packaged service binaries directly, and the packaged launch scripts provision or reuse the host browser runtime on the target.
 
 ### VM Service Lifecycle
 
