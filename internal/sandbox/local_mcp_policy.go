@@ -21,6 +21,7 @@ const localMCPHost = "host.openshell.internal"
 
 var localMCPClientBinaries = []string{
 	"/usr/local/bin/codex*",
+	"/usr/local/bin/newt",
 	"/usr/local/lib/node_modules/@openai/codex/bin/codex.js",
 	"/usr/local/bin/python3",
 	"/usr/local/bin/python3.12",

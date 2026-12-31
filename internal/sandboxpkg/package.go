@@ -33,7 +33,7 @@ type ExtractedPackage struct {
 	Path string
 }
 
-// Native and Lite agent images use GHCR; Codex uses a locally built image.
+// Native and Lite agent images use GHCR; Codex and newt use locally built images.
 const (
 	DefaultImageRegistry    = "ghcr.io"
 	DefaultAgentImageRepo   = DefaultImageRegistry + "/nvidia/noca"
@@ -42,6 +42,10 @@ const (
 	CodexSandboxImageRepo = "noca-codex"
 	CodexSandboxImageTag  = "local"
 	CodexSandboxBaseImage = CodexSandboxImageRepo + ":" + CodexSandboxImageTag
+
+	NewtSandboxImageRepo = "noca-newt"
+	NewtSandboxImageTag  = "local"
+	NewtSandboxBaseImage = NewtSandboxImageRepo + ":" + NewtSandboxImageTag
 )
 
 const (
@@ -62,13 +66,14 @@ const (
 const (
 	RuntimeNative = "native"
 	RuntimeCodex  = "codex"
+	RuntimeNewt   = "newt"
 )
 
 // ValidateRuntime rejects obsolete or missing runtime metadata instead of
 // selecting an older configuration or command schema.
 func ValidateRuntime(runtime string) error {
-	if runtime != RuntimeNative && runtime != RuntimeCodex {
-		return fmt.Errorf("unsupported sandbox agent runtime %q; recreate the sandbox with the current native, Lite, or Codex image", runtime)
+	if runtime != RuntimeNative && runtime != RuntimeCodex && runtime != RuntimeNewt {
+		return fmt.Errorf("unsupported sandbox agent runtime %q; recreate the sandbox with the current native, Lite, Codex, or newt image", runtime)
 	}
 	return nil
 }
@@ -78,8 +83,8 @@ func ImageHasTag(image string) bool {
 }
 
 // ValidateAgentImageOptions validates explicit image references before provisioning.
-func ValidateAgentImageOptions(image, tag string, codex bool) error {
-	if err := ValidateCodexImageSelection(image, codex); err != nil {
+func ValidateAgentImageOptions(image, tag, runtime string) error {
+	if err := ValidateCodexImageSelection(image, runtime); err != nil {
 		return err
 	}
 	image = strings.TrimSpace(image)
@@ -92,13 +97,17 @@ func ValidateAgentImageOptions(image, tag string, codex bool) error {
 	return nil
 }
 
-// ValidateCodexImageSelection restricts Codex to its local image and requires
-// explicit Codex runtime selection.
-func ValidateCodexImageSelection(image string, codex bool) error {
+// ValidateCodexImageSelection restricts the Codex and newt runtimes to their
+// local images and requires explicit runtime selection for those images.
+func ValidateCodexImageSelection(image, runtime string) error {
 	image = strings.TrimSpace(image)
-	if codex {
-		if image != "" && image != CodexSandboxBaseImage {
-			return fmt.Errorf("--codex only supports the local image %q", CodexSandboxBaseImage)
+	if runtime == RuntimeCodex || runtime == RuntimeNewt {
+		want := CodexSandboxBaseImage
+		if runtime == RuntimeNewt {
+			want = NewtSandboxBaseImage
+		}
+		if image != "" && image != want {
+			return fmt.Errorf("--%s only supports the local image %q", runtime, want)
 		}
 		return nil
 	}
@@ -107,6 +116,9 @@ func ValidateCodexImageSelection(image string, codex bool) error {
 	imageRepo, _, _ := strings.Cut(name, ":")
 	if imageRepo == CodexSandboxImageRepo {
 		return fmt.Errorf("the Codex image %q requires --codex", ref)
+	}
+	if imageRepo == NewtSandboxImageRepo {
+		return fmt.Errorf("the newt image %q requires --newt", ref)
 	}
 	return nil
 }
@@ -175,7 +187,7 @@ func ParsePullPolicy(value string) (PullPolicy, error) {
 
 func DefaultPullPolicy(image string) PullPolicy {
 	image = strings.TrimSpace(image)
-	if image == CodexSandboxBaseImage {
+	if image == CodexSandboxBaseImage || image == NewtSandboxBaseImage {
 		return PullPolicyNever
 	}
 	if strings.Contains(image, "@") {
@@ -505,6 +517,8 @@ func EmbeddedFiles(cfg PackageConfig) (map[string]string, error) {
 	if codexRuntime(cfg) {
 		files["Dockerfile"] += "\nUSER root\nRUN mkdir -p /app/.codex-home && chown -R sandbox:sandbox /app/.codex-home\nUSER sandbox\n"
 		files["Dockerfile"] += "\nUSER root\nCOPY prepare_codex_runtime.py /tmp/prepare_codex_runtime.py\nRUN python3 /tmp/prepare_codex_runtime.py && rm /tmp/prepare_codex_runtime.py\nUSER sandbox\n"
+	}
+	if harnessRuntime(cfg) {
 		files["Dockerfile"] += "\nRUN python3 /app/run_with_harness.py --help | grep -q -- --state-dir\n"
 	}
 	files["Dockerfile"] = dockerfileWithBaseImage(files["Dockerfile"], baseImage(cfg))
@@ -521,12 +535,13 @@ func EmbeddedFiles(cfg PackageConfig) (map[string]string, error) {
 const SandboxEnvFile = "sandbox.env"
 
 func nativeRuntime(cfg PackageConfig) bool {
-	return cfg.AgentRuntime == RuntimeNative || (cfg.AgentRuntime == "" && baseImage(cfg) != CodexSandboxBaseImage)
+	return cfg.AgentRuntime == RuntimeNative || (cfg.AgentRuntime == "" && !codexRuntime(cfg) && !newtRuntime(cfg))
 }
 
 // OpenShell sets HOME to the writable workspace. Native agents keep HOME on the
 // root-owned /sandbox so login-shell startup files cannot be replaced by workload
-// processes; Codex keeps its previous /app home, where its configuration lives.
+// processes; Codex and newt keep their previous /app home, where their
+// configuration lives.
 func sandboxEnv(cfg PackageConfig) string {
 	if nativeRuntime(cfg) {
 		return "HOME=/sandbox\nNOCA_SKILLS_DIR=/app/skills\n"
@@ -554,6 +569,17 @@ func codexConfig(cfg PackageConfig, contents string) string {
 
 func codexRuntime(cfg PackageConfig) bool {
 	return cfg.AgentRuntime == RuntimeCodex || (cfg.AgentRuntime == "" && baseImage(cfg) == CodexSandboxBaseImage)
+}
+
+// newtRuntime reports whether the package targets the newt harness runtime.
+func newtRuntime(cfg PackageConfig) bool {
+	return cfg.AgentRuntime == RuntimeNewt || (cfg.AgentRuntime == "" && baseImage(cfg) == NewtSandboxBaseImage)
+}
+
+// harnessRuntime reports whether the runtime runs the shared harness entrypoint
+// (Codex or newt), as opposed to the native agent package.
+func harnessRuntime(cfg PackageConfig) bool {
+	return codexRuntime(cfg) || newtRuntime(cfg)
 }
 
 func runtimeEnv(cfg PackageConfig) string {

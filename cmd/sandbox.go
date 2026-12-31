@@ -99,6 +99,7 @@ var sandboxCreateCmd = &cobra.Command{
 			name:       mustGetString(cmd, "name"),
 			byovm:      mustGetString(cmd, "byovm"),
 			codex:      mustGetBool(cmd, "codex"),
+			newt:       mustGetBool(cmd, "newt"),
 			baseTag:    mustGetString(cmd, "base-tag"),
 			agentImage: mustGetString(cmd, "agent-image"),
 			pullPolicy: mustGetString(cmd, "pull-policy"),
@@ -291,8 +292,11 @@ func sandboxAgentLabel(record sandbox.Record) string {
 	if record.AgentRuntime == sandboxpkg.RuntimeNative {
 		return "noca-agent"
 	}
-	if strings.TrimSpace(record.AgentRuntime) == "codex" {
+	if strings.TrimSpace(record.AgentRuntime) == sandboxpkg.RuntimeCodex {
 		return "codex"
+	}
+	if strings.TrimSpace(record.AgentRuntime) == sandboxpkg.RuntimeNewt {
+		return "newt"
 	}
 	return "noca"
 }
@@ -308,8 +312,11 @@ func sandboxBaseImageTag(record sandbox.Record) string {
 	image := strings.TrimSpace(record.SandboxBaseImage)
 	if image == "" {
 		image = sandboxpkg.DefaultSandboxBaseImage
-		if strings.TrimSpace(record.AgentRuntime) == "codex" {
+		switch strings.TrimSpace(record.AgentRuntime) {
+		case sandboxpkg.RuntimeCodex:
 			image = sandboxpkg.CodexSandboxBaseImage
+		case sandboxpkg.RuntimeNewt:
+			image = sandboxpkg.NewtSandboxBaseImage
 		}
 	}
 	return imageTag(image)
@@ -580,6 +587,7 @@ type sandboxCreateFlags struct {
 	name       string
 	byovm      string
 	codex      bool
+	newt       bool
 	baseTag    string
 	agentImage string
 	pullPolicy string
@@ -589,11 +597,25 @@ type sandboxCreateFlags struct {
 	skipImageVerification bool
 }
 
+// selectedRuntime maps the mutually exclusive runtime flags onto the runtime
+// name carried through CreateOptions.
+func (f sandboxCreateFlags) selectedRuntime() string {
+	switch {
+	case f.codex:
+		return sandboxpkg.RuntimeCodex
+	case f.newt:
+		return sandboxpkg.RuntimeNewt
+	default:
+		return sandboxpkg.RuntimeNative
+	}
+}
+
 func init() {
 	gatewayDestroyCmd.Flags().Bool("yes", false, "confirm destructive gateway or sandbox removal")
 	sandboxCreateCmd.Flags().String("name", "", "Exact sandbox name (lowercase letters, digits, and hyphens; maximum 19 characters)")
 	sandboxCreateCmd.Flags().String("byovm", "", "SSH target for Bring Your Own VM mode (user@host)")
 	sandboxCreateCmd.Flags().Bool("codex", false, "Use the Codex sandbox image")
+	sandboxCreateCmd.Flags().Bool("newt", false, "Use the newt sandbox image")
 	sandboxCreateCmd.Flags().String("base-tag", "", "Agent image tag; defaults to latest")
 	sandboxCreateCmd.Flags().String("agent-image", "", "NOCA agent image repository or full tag/digest reference")
 	sandboxCreateCmd.Flags().String("pull-policy", "", "Sandbox image pull policy: always, missing, or never (default: always for latest, missing for versioned tags)")
@@ -658,11 +680,14 @@ func runSandboxCreate(ctx context.Context, stdout, stderr io.Writer, flags sandb
 }
 
 func validateSandboxCreateFlags(flags sandboxCreateFlags) error {
-	if err := sandboxpkg.ValidateAgentImageOptions(flags.agentImage, flags.baseTag, flags.codex); err != nil {
+	if err := sandboxpkg.ValidateAgentImageOptions(flags.agentImage, flags.baseTag, flags.selectedRuntime()); err != nil {
 		return err
 	}
 	if flags.byovm != "" {
 		return errors.New("sandbox create --byovm is not implemented in this managed-lifecycle phase")
+	}
+	if flags.codex && flags.newt {
+		return errors.New("sandbox create --codex cannot be used with --newt")
 	}
 	if flags.codex && strings.TrimSpace(flags.baseTag) != "" {
 		return errors.New("sandbox create --base-tag cannot be used with --codex")
@@ -672,6 +697,15 @@ func validateSandboxCreateFlags(flags sandboxCreateFlags) error {
 	}
 	if flags.codex && flags.parser {
 		return errors.New("sandbox create --parser cannot be used with --codex")
+	}
+	if flags.newt && strings.TrimSpace(flags.baseTag) != "" {
+		return errors.New("sandbox create --base-tag cannot be used with --newt")
+	}
+	if flags.newt && flags.lite {
+		return errors.New("sandbox create --lite cannot be used with --newt")
+	}
+	if flags.newt && flags.parser {
+		return errors.New("sandbox create --parser cannot be used with --newt")
 	}
 	return nil
 }
@@ -686,7 +720,7 @@ func createManagedSandbox(ctx context.Context, output io.Writer, flags sandboxCr
 		view, err = manager.CreateManaged(ctx, sandbox.CreateOptions{
 			Name:       strings.TrimSpace(flags.name),
 			AgentImage: strings.TrimSpace(flags.agentImage),
-			Codex:      flags.codex, BaseTag: strings.TrimSpace(flags.baseTag), PullPolicy: pullPolicy,
+			Runtime:    flags.selectedRuntime(), BaseTag: strings.TrimSpace(flags.baseTag), PullPolicy: pullPolicy,
 			AWS: aws, Lite: flags.lite, Parser: flags.parser,
 
 			SkipImageVerification: flags.skipImageVerification,
@@ -753,8 +787,8 @@ func runSandboxEdit(ctx context.Context, stdout io.Writer, target string, parser
 	if err != nil {
 		return err
 	}
-	if record.AgentRuntime == "codex" {
-		return errors.New("sandbox edit parser flags cannot be used with a Codex sandbox")
+	if record.AgentRuntime == sandboxpkg.RuntimeCodex || record.AgentRuntime == sandboxpkg.RuntimeNewt {
+		return errors.New("sandbox edit parser flags cannot be used with a Codex or newt sandbox")
 	}
 
 	runtime, err := resolveRuntimeForSandboxRecord(record, io.Discard)

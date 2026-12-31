@@ -83,6 +83,27 @@ func TestCodexExplicitApprovalFlagRejectedBeforeLinkOrExecution(t *testing.T) {
 	}
 }
 
+func TestNewtExplicitApprovalFlagRejectedBeforeLinkOrExecution(t *testing.T) {
+	installTaskSandboxRecord(t, sandbox.Record{ID: "newt-approval", AgentRuntime: sandboxpkg.RuntimeNewt})
+	stubManagedGatewayManifest(t)
+	oldResolver := resolveGatewayRuntime
+	t.Cleanup(func() { resolveGatewayRuntime = oldResolver })
+	runtime := &fakeGatewayRuntime{currentAgent: true}
+	resolveGatewayRuntime = func(io.Writer) (gatewayCommandRunner, error) { return runtime, nil }
+	for _, value := range []string{"true", "false"} {
+		command := &cobra.Command{}
+		command.Flags().Bool(approveToolsFlagName, false, "")
+		setTaskFlag(t, command, approveToolsFlagName, value)
+		err := runTaskStart(command, "newt-approval")
+		if err == nil || !strings.Contains(err.Error(), "--approve-tools cannot be used") {
+			t.Fatalf("flag=%s: %v", value, err)
+		}
+	}
+	if len(runtime.argsHistory) != 0 {
+		t.Fatalf("unexpected execution: %v", runtime.argsHistory)
+	}
+}
+
 func TestCodexUnlinkedStartAndResumeDoNotExecute(t *testing.T) {
 	installTaskSandboxRecord(t, sandbox.Record{ID: "unlinked-codex", AgentRuntime: sandboxpkg.RuntimeCodex})
 	stubManagedGatewayManifest(t)
