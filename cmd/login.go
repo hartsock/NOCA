@@ -5,6 +5,7 @@ package cmd
 
 import (
 	"errors"
+	"github.com/NVIDIA/NOCA/internal/buildinfo"
 
 	"github.com/spf13/cobra"
 )
@@ -14,7 +15,7 @@ var loginCmd = &cobra.Command{
 	Short:  "Authenticate with the platform",
 	Hidden: true,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		return errors.New("noca login: not implemented")
+		return errors.New(buildinfo.CLIName + " login: not implemented")
 	},
 }
 

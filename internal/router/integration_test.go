@@ -101,8 +101,8 @@ func TestIntegration_FullRoutingPipeline(t *testing.T) {
 	updatedCfg := Config{
 		Listen: "127.0.0.1:8090",
 		Routes: map[string]Route{
-			"noca/planning":  {Provider: "openai-prod", Model: "gpt-5", Timeout: 30},
-			"noca/coding": {Provider: "openai-prod2", Model: "gpt-4-turbo", Timeout: 60},
+			"noca/planning": {Provider: "openai-prod", Model: "gpt-5", Timeout: 30},
+			"noca/coding":   {Provider: "openai-prod2", Model: "gpt-4-turbo", Timeout: 60},
 		},
 		Providers: map[string]Provider{
 			"openai-prod": {

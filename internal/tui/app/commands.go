@@ -4,6 +4,7 @@
 package app
 
 import (
+	"github.com/NVIDIA/NOCA/internal/buildinfo"
 	"strings"
 	"time"
 
@@ -325,18 +326,18 @@ var commandCatalog = []commandSpec{
 	{ID: "toggle.follow", Label: "Toggle follow (Logs)", Hint: "f (Logs)", Handler: handlerToggleFollow},
 	{ID: helpOpenCommandID, Label: "Open help overlay", Hint: "?", Handler: handlerHelpOpen},
 
-	simpleCommand("cli.help", "CLI help", "noca help", state.SourceCLI, false, 16, "help"),
-	simpleCommand("cli.actions", "CLI actions list", "noca actions", state.SourceCLI, false, 32, "actions"),
-	simpleCommand("cli.status", "CLI status", "noca status", state.SourceCLI, false, 24, "status"),
-	simpleCommand("cli.version", "CLI version", "noca version", state.SourceCLI, false, 8, "version"),
-	simpleCommand("cli.login", "CLI login", "noca login", state.SourceCLI, true, 24, "login"),
-	simpleCommand("cli.logout", "CLI logout", "noca logout", state.SourceCLI, true, 24, "logout"),
-	simpleCommand("cli.upgrade", "CLI upgrade", "noca upgrade", state.SourceCLI, false, 24, "upgrade"),
+	simpleCommand("cli.help", "CLI help", buildinfo.CLIName+" help", state.SourceCLI, false, 16, "help"),
+	simpleCommand("cli.actions", "CLI actions list", buildinfo.CLIName+" actions", state.SourceCLI, false, 32, "actions"),
+	simpleCommand("cli.status", "CLI status", buildinfo.CLIName+" status", state.SourceCLI, false, 24, "status"),
+	simpleCommand("cli.version", "CLI version", buildinfo.CLIName+" version", state.SourceCLI, false, 8, "version"),
+	simpleCommand("cli.login", "CLI login", buildinfo.CLIName+" login", state.SourceCLI, true, 24, "login"),
+	simpleCommand("cli.logout", "CLI logout", buildinfo.CLIName+" logout", state.SourceCLI, true, 24, "logout"),
+	simpleCommand("cli.upgrade", "CLI upgrade", buildinfo.CLIName+" upgrade", state.SourceCLI, false, 24, "upgrade"),
 	simpleCommand("cli.completion.bash", "Completion script: bash", "completion bash", state.SourceCLI, false, 32, "completion", "bash"),
 	simpleCommand("cli.completion.fish", "Completion script: fish", "completion fish", state.SourceCLI, false, 32, "completion", "fish"),
 	simpleCommand("cli.completion.powershell", "Completion script: powershell", "completion powershell", state.SourceCLI, false, 32, "completion", "powershell"),
 	simpleCommand("cli.completion.zsh", "Completion script: zsh", "completion zsh", state.SourceCLI, false, 32, "completion", "zsh"),
-	{ID: "cli.tui", Label: "TUI command", Hint: "noca tui", Handler: handlerTUIAlreadyRunning},
+	{ID: "cli.tui", Label: "TUI command", Hint: buildinfo.CLIName + " tui", Handler: handlerTUIAlreadyRunning},
 
 	simpleCommand("cli.gateway.start", "Gateway start", "gateway start", state.SourceCLI, true, 32, "gateway", "start"),
 	simpleCommand("cli.gateway.status", "Gateway status", "gateway status", state.SourceCLI, true, 32, "gateway", "status"),

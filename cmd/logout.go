@@ -5,6 +5,7 @@ package cmd
 
 import (
 	"errors"
+	"github.com/NVIDIA/NOCA/internal/buildinfo"
 
 	"github.com/spf13/cobra"
 )
@@ -14,7 +15,7 @@ var logoutCmd = &cobra.Command{
 	Short:  "Clear stored credentials",
 	Hidden: true,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		return errors.New("noca logout: not implemented")
+		return errors.New(buildinfo.CLIName + " logout: not implemented")
 	},
 }
 

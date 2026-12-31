@@ -9,6 +9,7 @@ import (
 	"errors"
 	"strings"
 
+	"github.com/NVIDIA/NOCA/internal/buildinfo"
 	"github.com/NVIDIA/NOCA/internal/sandboxpkg"
 )
 
@@ -22,7 +23,7 @@ const (
 // nativeLite runs one of the native agent's lite-* commands.
 func (c *Client) nativeLite(ctx context.Context, target string, timeout int, args ...string) (json.RawMessage, error) {
 	if c.AgentRuntime != sandboxpkg.RuntimeNative {
-		return nil, errors.New("lite commands require a current native-agent Lite sandbox; recreate with noca sandbox create --lite")
+		return nil, errors.New("lite commands require a current native-agent Lite sandbox; recreate with " + buildinfo.CLIName + " sandbox create --lite")
 	}
 	result, err := c.nativeExec(ctx, target, timeout, "", args...)
 	var native *nativeError
