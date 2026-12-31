@@ -560,7 +560,7 @@ func TestInstallerScriptUsesGitHubReleaseArtifacts(t *testing.T) {
 	}
 	script := string(content)
 	for _, want := range []string{
-		"noca_${tag#v}_${os}_${arch}.tar.gz",
+		"noca-newt_${tag#v}_${os}_${arch}.tar.gz",
 		"/releases/latest/download",
 		"/releases/download/${tag}",
 		"checksums.txt",

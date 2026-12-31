@@ -61,7 +61,7 @@ func installerFixtures(t *testing.T) []installerFixture {
 		}
 	}
 	return []installerFixture{
-		{"install.sh", "noca_%s_" + runtime.GOOS + "_" + runtime.GOARCH + ".tar.gz", "noca", "NOCA_INSTALL_BASE_URL", "NOCA_INSTALL_VERSION", "bin/noca"},
+		{"install.sh", "noca-newt_%s_" + runtime.GOOS + "_" + runtime.GOARCH + ".tar.gz", "noca-newt", "NOCA_INSTALL_BASE_URL", "NOCA_INSTALL_VERSION", "bin/noca-newt"},
 		{"install-agent-skill.sh", "noca-cli.tar.gz", "SKILL.md", "NOCA_AGENT_SKILL_BASE_URL", "NOCA_AGENT_SKILL_VERSION", ".codex/skills/noca-cli/SKILL.md"},
 	}
 }

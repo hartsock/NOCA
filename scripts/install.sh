@@ -4,7 +4,7 @@
 
 set -eu
 
-base_url="${NOCA_INSTALL_BASE_URL:-https://github.com/NVIDIA/NOCA}"
+base_url="${NOCA_INSTALL_BASE_URL:-https://github.com/NVIDIA/NOCA}" # TODO(C8): point at the noca-newt release source
 version="${NOCA_INSTALL_VERSION:-latest}"
 install_dir="${NOCA_INSTALL_DIR:-"$HOME/.local/bin"}"
 
@@ -57,7 +57,7 @@ download "${release_url}/checksums.txt" "${tmp_dir}/checksums.txt"
 
 if [ "$version" = "latest" ]; then
 	if ! archive="$(awk -v platform="${os}_${arch}" '
-		$2 ~ ("^noca_[0-9]+\\.[0-9]+\\.[0-9]+(-dev-v[0-9]+)?_" platform "\\.tar\\.gz$") {
+		$2 ~ ("^noca-newt_[0-9]+\\.[0-9]+\\.[0-9]+(-dev-v[0-9]+)?_" platform "\\.tar\\.gz$") {
 			name = $2
 			count++
 		}
@@ -67,7 +67,7 @@ if [ "$version" = "latest" ]; then
 		exit 1
 	fi
 else
-	archive="noca_${tag#v}_${os}_${arch}.tar.gz"
+	archive="noca-newt_${tag#v}_${os}_${arch}.tar.gz"
 fi
 download "${release_url}/${archive}" "${tmp_dir}/${archive}"
 
@@ -90,13 +90,13 @@ download "${release_url}/${archive}" "${tmp_dir}/${archive}"
 	fi
 )
 
-tar -xzf "${tmp_dir}/${archive}" -C "$tmp_dir" noca
+tar -xzf "${tmp_dir}/${archive}" -C "$tmp_dir" noca-newt
 mkdir -p "$install_dir"
-cp "${tmp_dir}/noca" "${install_dir}/noca"
-chmod 0755 "${install_dir}/noca"
+cp "${tmp_dir}/noca-newt" "${install_dir}/noca-newt"
+chmod 0755 "${install_dir}/noca-newt"
 
-echo "Installed noca to ${install_dir}/noca"
+echo "Installed noca-newt to ${install_dir}/noca-newt"
 case ":$PATH:" in
 	*":${install_dir}:"*) ;;
-	*) echo "Add ${install_dir} to PATH before running noca." ;;
+	*) echo "Add ${install_dir} to PATH before running noca-newt." ;;
 esac
