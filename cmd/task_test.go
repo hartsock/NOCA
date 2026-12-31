@@ -1258,7 +1258,7 @@ func TestTaskPlanShowHelpMentionsExactOneSelectorRule(t *testing.T) {
 
 func TestLoginReturnsNotImplemented(t *testing.T) {
 	err := loginCmd.RunE(loginCmd, nil)
-	if err == nil || !strings.Contains(err.Error(), "noca login: not implemented") {
+	if err == nil || !strings.Contains(err.Error(), "noca-newt login: not implemented") {
 		t.Fatalf("error = %v", err)
 	}
 }
@@ -1300,21 +1300,21 @@ func TestAgentSkillInstallWritesSelectedSkill(t *testing.T) {
 
 func TestLogoutReturnsNotImplemented(t *testing.T) {
 	err := logoutCmd.RunE(logoutCmd, nil)
-	if err == nil || !strings.Contains(err.Error(), "noca logout: not implemented") {
+	if err == nil || !strings.Contains(err.Error(), "noca-newt logout: not implemented") {
 		t.Fatalf("error = %v", err)
 	}
 }
 
 func TestStatusReturnsNotImplemented(t *testing.T) {
 	err := statusCmd.RunE(statusCmd, nil)
-	if err == nil || !strings.Contains(err.Error(), "noca status: not implemented") {
+	if err == nil || !strings.Contains(err.Error(), "noca-newt status: not implemented") {
 		t.Fatalf("error = %v", err)
 	}
 }
 
 func TestUpgradeReturnsNotImplemented(t *testing.T) {
 	err := upgradeCmd.RunE(upgradeCmd, nil)
-	if err == nil || !strings.Contains(err.Error(), "noca upgrade: not implemented") {
+	if err == nil || !strings.Contains(err.Error(), "noca-newt upgrade: not implemented") {
 		t.Fatalf("error = %v", err)
 	}
 }
