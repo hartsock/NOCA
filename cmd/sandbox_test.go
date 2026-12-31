@@ -780,6 +780,33 @@ func TestSandboxCreatePassesCodexFlagToLifecycleManager(t *testing.T) {
 	}
 }
 
+func TestSandboxCreatePassesNewtFlagToLifecycleManager(t *testing.T) {
+	oldFactory := newSandboxLifecycleManager
+	oldPostCreateLink := postCreateSandboxVMLink
+	defer func() { newSandboxLifecycleManager = oldFactory }()
+	defer func() { postCreateSandboxVMLink = oldPostCreateLink }()
+
+	fake := &fakeLifecycleManager{
+		createView: sandbox.View{Record: sandbox.Record{
+			ID:               "sbx_newt",
+			OpenShellVersion: "v0.0.25",
+			SandboxPackage:   "noca-ubuntu-24.04",
+		}},
+	}
+	newSandboxLifecycleManager = func(stdout io.Writer) (sandboxLifecycleManager, error) {
+		return fake, nil
+	}
+	postCreateSandboxVMLink = func(context.Context, io.Writer, string) error { return nil }
+
+	var stdout bytes.Buffer
+	if err := runSandboxCreate(t.Context(), &stdout, io.Discard, sandboxCreateFlags{newt: true}); err != nil {
+		t.Fatalf("runSandboxCreate() error = %v", err)
+	}
+	if fake.createOpts.Runtime != sandboxpkg.RuntimeNewt {
+		t.Fatalf("CreateManaged newt option = %q, want %q", fake.createOpts.Runtime, sandboxpkg.RuntimeNewt)
+	}
+}
+
 func TestSandboxCreatePassesBaseTagToLifecycleManager(t *testing.T) {
 	oldFactory := newSandboxLifecycleManager
 	oldPostCreateLink := postCreateSandboxVMLink
@@ -925,6 +952,20 @@ func TestSandboxCreateRejectsBaseTagWithCodex(t *testing.T) {
 	}
 }
 
+func TestSandboxCreateRejectsBaseTagWithNewt(t *testing.T) {
+	err := runSandboxCreate(t.Context(), &bytes.Buffer{}, io.Discard, sandboxCreateFlags{newt: true, baseTag: "v0.0.1"})
+	if err == nil || !strings.Contains(err.Error(), "--base-tag cannot be used with --newt") {
+		t.Fatalf("error = %v, want base-tag/newt validation", err)
+	}
+}
+
+func TestSandboxCreateRejectsCodexWithNewt(t *testing.T) {
+	err := runSandboxCreate(t.Context(), &bytes.Buffer{}, io.Discard, sandboxCreateFlags{codex: true, newt: true})
+	if err == nil || !strings.Contains(err.Error(), "--codex cannot be used with --newt") {
+		t.Fatalf("error = %v, want codex/newt conflict validation", err)
+	}
+}
+
 func TestSandboxCreateRequiresCodexForKnownImage(t *testing.T) {
 	for _, flags := range []sandboxCreateFlags{
 		{agentImage: sandboxpkg.CodexSandboxBaseImage},
@@ -964,6 +1005,20 @@ func TestSandboxCreateRejectsLiteWithCodex(t *testing.T) {
 	err := runSandboxCreate(t.Context(), &bytes.Buffer{}, io.Discard, sandboxCreateFlags{codex: true, lite: true})
 	if err == nil || !strings.Contains(err.Error(), "--lite cannot be used with --codex") {
 		t.Fatalf("error = %v, want lite/codex validation", err)
+	}
+}
+
+func TestSandboxCreateRejectsLiteWithNewt(t *testing.T) {
+	oldFactory := newSandboxLifecycleManager
+	defer func() { newSandboxLifecycleManager = oldFactory }()
+
+	newSandboxLifecycleManager = func(stdout io.Writer) (sandboxLifecycleManager, error) {
+		return nil, errors.New("lifecycle manager should not be created")
+	}
+
+	err := runSandboxCreate(t.Context(), &bytes.Buffer{}, io.Discard, sandboxCreateFlags{newt: true, lite: true})
+	if err == nil || !strings.Contains(err.Error(), "--lite cannot be used with --newt") {
+		t.Fatalf("error = %v, want lite/newt validation", err)
 	}
 }
 
@@ -1255,6 +1310,19 @@ func TestCodexParserFlagsRejectedBeforeExecution(t *testing.T) {
 	installTaskSandboxRecord(t, sandbox.Record{ID: "codex-parser", AgentRuntime: sandboxpkg.RuntimeCodex})
 	for _, enabled := range []bool{false, true} {
 		err := runSandboxEdit(t.Context(), io.Discard, "codex-parser", enabled, true)
+		if err == nil || !strings.Contains(err.Error(), "parser flags cannot be used") {
+			t.Fatalf("enabled=%v: %v", enabled, err)
+		}
+	}
+}
+
+func TestNewtParserFlagsRejectedBeforeExecution(t *testing.T) {
+	if err := validateSandboxCreateFlags(sandboxCreateFlags{newt: true, parser: true}); err == nil {
+		t.Fatal("newt accepted parser at creation")
+	}
+	installTaskSandboxRecord(t, sandbox.Record{ID: "newt-parser", AgentRuntime: sandboxpkg.RuntimeNewt})
+	for _, enabled := range []bool{false, true} {
+		err := runSandboxEdit(t.Context(), io.Discard, "newt-parser", enabled, true)
 		if err == nil || !strings.Contains(err.Error(), "parser flags cannot be used") {
 			t.Fatalf("enabled=%v: %v", enabled, err)
 		}

@@ -1057,6 +1057,41 @@ func TestManagerRequiresCodexForKnownImage(t *testing.T) {
 	}
 }
 
+func TestManagerRequiresNewtForKnownNewtImage(t *testing.T) {
+	for _, opts := range []CreateOptions{
+		{AgentImage: sandboxpkg.NewtSandboxBaseImage},
+		{AgentImage: sandboxpkg.NewtSandboxImageRepo, BaseTag: sandboxpkg.NewtSandboxImageTag},
+	} {
+		manager := NewManager(NewStore(filepath.Join(t.TempDir(), "sandboxes.yaml")), nil, fakePackages{}, io.Discard)
+		_, err := manager.CreateManaged(t.Context(), opts)
+		if err == nil || !strings.Contains(err.Error(), "requires --newt") {
+			t.Fatalf("opts=%+v: expected rejection before runtime initialization, got %v", opts, err)
+		}
+	}
+	const want = "noca-newt:local"
+	if got := selectedBaseImageForCreateOptions(CreateOptions{Runtime: sandboxpkg.RuntimeNewt}); got != want {
+		t.Fatalf("default newt image = %q, want %q", got, want)
+	}
+}
+
+func TestManagerCreateManagedUsesExplicitNewtImage(t *testing.T) {
+	store := NewStore(filepath.Join(t.TempDir(), "sandboxes.yaml"))
+	runtime := &fakeReadyRuntime{fakeRuntime: fakeRuntime{compat: openshell.Compatibility{SandboxPackage: "noca-ubuntu-24.04"}}}
+	var configs []sandboxpkg.PackageConfig
+	packages := fakePackages{pkg: sandboxpkg.ExtractedPackage{Name: "noca-ubuntu-24.04", Hash: "hash", Path: "/tmp/package"}, configs: &configs}
+	manager := NewManager(store, runtime, packages, io.Discard)
+	manager.RegistryPreparer = fakeRegistryPreparer{}
+	manager.IDGenerator = func() string { return "newt-image" }
+	const image = sandboxpkg.NewtSandboxBaseImage
+	view, err := manager.CreateManaged(t.Context(), CreateOptions{Runtime: sandboxpkg.RuntimeNewt, AgentImage: image})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(configs) != 1 || configs[0].BaseImage != image || configs[0].AgentRuntime != sandboxpkg.RuntimeNewt || view.Record.SandboxBaseImage != image || view.Record.AgentRuntime != sandboxpkg.RuntimeNewt {
+		t.Fatalf("newt image/runtime not retained: configs=%+v record=%+v", configs, view.Record)
+	}
+}
+
 func TestManagerCreateManagedRecordsLiteMetadata(t *testing.T) {
 	store := NewStore(filepath.Join(t.TempDir(), "sandboxes.yaml"))
 	runtime := &fakeReadyRuntime{
