@@ -1792,7 +1792,7 @@ func TestCanonicalGatewayRootTreatsSymlinkedHomeAsSameRoot(t *testing.T) {
 	base := t.TempDir()
 	realHome := filepath.Join(base, "real-home")
 	linkedHome := filepath.Join(base, "linked-home")
-	if err := os.MkdirAll(filepath.Join(realHome, ".noca", "openshell", "gateway"), 0o700); err != nil {
+	if err := os.MkdirAll(filepath.Join(realHome, ".newt", "noca", "openshell", "gateway"), 0o700); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.Symlink(realHome, linkedHome); err != nil {

@@ -113,7 +113,7 @@ func TestRelayLabelAndLogPath(t *testing.T) {
 	if !strings.HasPrefix(service.Label(), "com.nvidia.noca.relay.") {
 		t.Fatalf("unexpected relay label %q", service.Label())
 	}
-	if want := filepath.Join(service.Home, ".noca", "relay", service.Label()+".log"); service.logPath() != want {
+	if want := filepath.Join(service.Home, ".newt", "noca", "relay", service.Label()+".log"); service.logPath() != want {
 		t.Fatalf("log path = %q, want %q", service.logPath(), want)
 	}
 }

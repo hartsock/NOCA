@@ -8,10 +8,12 @@ import (
 	"path/filepath"
 )
 
-// DirName is the default directory under the operator's home.
-const DirName = ".noca"
+// DirName is the default directory under the operator's home. The newt fork
+// keeps its state under .newt/noca so it can coexist with an official noca
+// installation on the same machine.
+var DirName = filepath.Join(".newt", "noca")
 
-// Dir returns the noca config directory (~/.noca).
+// Dir returns the noca config directory (~/.newt/noca).
 func Dir() string {
 	if root := os.Getenv("NOCA_CREDENTIAL_ROOT"); root != "" {
 		return root
@@ -20,7 +22,7 @@ func Dir() string {
 	return filepath.Join(home, DirName)
 }
 
-// FilePath returns the full path to a config file inside ~/.noca/.
+// FilePath returns the full path to a config file inside ~/.newt/noca/.
 func FilePath(name string) string {
 	return filepath.Join(Dir(), name)
 }
