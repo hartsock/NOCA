@@ -775,8 +775,8 @@ func TestSandboxCreatePassesCodexFlagToLifecycleManager(t *testing.T) {
 	if err := runSandboxCreate(t.Context(), &stdout, io.Discard, sandboxCreateFlags{codex: true}); err != nil {
 		t.Fatalf("runSandboxCreate() error = %v", err)
 	}
-	if !fake.createOpts.Codex {
-		t.Fatalf("CreateManaged Codex option = false, want true")
+	if fake.createOpts.Runtime != sandboxpkg.RuntimeCodex {
+		t.Fatalf("CreateManaged Codex option = %q, want %q", fake.createOpts.Runtime, sandboxpkg.RuntimeCodex)
 	}
 }
 

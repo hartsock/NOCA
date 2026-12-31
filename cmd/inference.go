@@ -28,7 +28,6 @@ import (
 	"github.com/NVIDIA/NOCA/internal/router"
 	"github.com/NVIDIA/NOCA/internal/sandbox"
 	"github.com/NVIDIA/NOCA/internal/sandboxcfg"
-	"github.com/NVIDIA/NOCA/internal/sandboxpkg"
 )
 
 const (
@@ -582,7 +581,7 @@ var routerProbeCmd = &cobra.Command{
 		if err := reconcileRouterPolicyForProbe(cmd.Context(), rt, sandboxID); err != nil {
 			return fmt.Errorf("repair sandbox router access: %w", err)
 		}
-		if err := reconcileRouterURLsForProbe(cmd.Context(), rt, sandboxID, record.AgentRuntime == sandboxpkg.RuntimeCodex); err != nil {
+		if err := reconcileRouterURLsForProbe(cmd.Context(), rt, sandboxID, record.AgentRuntime); err != nil {
 			return fmt.Errorf("repair sandbox inference URLs: %w", err)
 		}
 		if err := ensureRouterRunningForProbe(cfgPath); err != nil {

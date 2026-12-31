@@ -75,11 +75,11 @@ func (c *managedSandboxCreation) run(ctx context.Context) (view View, returnErr 
 }
 
 func (c *managedSandboxCreation) initialize(ctx context.Context) error {
-	if err := sandboxpkg.ValidateAgentImageOptions(c.opts.AgentImage, c.opts.BaseTag, c.opts.Codex); err != nil {
+	if err := sandboxpkg.ValidateAgentImageOptions(c.opts.AgentImage, c.opts.BaseTag, c.opts.Runtime); err != nil {
 		return err
 	}
-	if c.opts.Codex && (c.opts.Lite || c.opts.Parser) {
-		return errors.New("lite mode and the screenshot parser are not supported for Codex sandboxes")
+	if (c.opts.Runtime == sandboxpkg.RuntimeCodex || c.opts.Runtime == sandboxpkg.RuntimeNewt) && (c.opts.Lite || c.opts.Parser) {
+		return errors.New("lite mode and the screenshot parser are not supported for Codex or newt sandboxes")
 	}
 	pullPolicy, err := sandboxpkg.ParsePullPolicy(string(c.opts.PullPolicy))
 	if err != nil {

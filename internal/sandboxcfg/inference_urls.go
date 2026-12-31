@@ -88,9 +88,9 @@ func managedClientURL(path []string) string {
 
 // ReconcileInferenceURLs surfaces any failed repair; a successful router curl
 // alone cannot establish that the agent's configured endpoint is usable.
-func ReconcileInferenceURLs(ctx context.Context, runtime CommandRunner, target string, codex bool) error {
+func ReconcileInferenceURLs(ctx context.Context, runtime CommandRunner, target, agentRuntime string) error {
 	paths := []string{ConfigPath}
-	if codex {
+	if agentRuntime == "codex" {
 		paths = append(paths, "/app/.codex/config.toml")
 	}
 	for _, path := range paths {

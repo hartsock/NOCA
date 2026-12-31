@@ -189,9 +189,9 @@ func TestManagedCreateKeepsCodexSignatureScope(t *testing.T) {
 		name string
 		opts CreateOptions
 	}{
-		{name: "codex", opts: CreateOptions{Codex: true}},
-		{name: "explicit local Codex image", opts: CreateOptions{Codex: true, AgentImage: sandboxpkg.CodexSandboxBaseImage}},
-		{name: "AWS codex", opts: CreateOptions{AWS: true, Codex: true}},
+		{name: "codex", opts: CreateOptions{Runtime: sandboxpkg.RuntimeCodex}},
+		{name: "explicit local Codex image", opts: CreateOptions{Runtime: sandboxpkg.RuntimeCodex, AgentImage: sandboxpkg.CodexSandboxBaseImage}},
+		{name: "AWS codex", opts: CreateOptions{AWS: true, Runtime: sandboxpkg.RuntimeCodex}},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			p := &verifiedPackages{err: errors.New("native verifier must not run")}

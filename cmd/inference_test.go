@@ -16,6 +16,7 @@ import (
 	"github.com/NVIDIA/NOCA/internal/router"
 	"github.com/NVIDIA/NOCA/internal/sandbox"
 	"github.com/NVIDIA/NOCA/internal/sandboxcfg"
+	"github.com/NVIDIA/NOCA/internal/sandboxpkg"
 )
 
 // seedRouterConfig points the config dir at a temp HOME and writes a router
@@ -177,9 +178,9 @@ func TestRouterProbeUsesManagedSandboxScope(t *testing.T) {
 	originalURLs := reconcileRouterURLsForProbe
 	t.Cleanup(func() { reconcileRouterURLsForProbe = originalURLs })
 	urlsRepaired := false
-	reconcileRouterURLsForProbe = func(_ context.Context, _ sandboxcfg.CommandRunner, target string, codex bool) error {
-		if target != "probe" || codex {
-			t.Fatalf("URL repair target = %q, codex = %t", target, codex)
+	reconcileRouterURLsForProbe = func(_ context.Context, _ sandboxcfg.CommandRunner, target, agentRuntime string) error {
+		if target != "probe" || agentRuntime == sandboxpkg.RuntimeCodex {
+			t.Fatalf("URL repair target = %q, agentRuntime = %q", target, agentRuntime)
 		}
 		urlsRepaired = true
 		return nil

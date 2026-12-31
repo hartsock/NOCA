@@ -167,7 +167,7 @@ func (m *Manager) runtimeForRecord(record Record) (Runtime, error) {
 
 type CreateOptions struct {
 	Name       string
-	Codex      bool
+	Runtime    string
 	AgentImage string
 	BaseTag    string
 	PullPolicy sandboxpkg.PullPolicy
@@ -600,13 +600,16 @@ func baseImageForCreateOptions(opts CreateOptions) string {
 		return sandboxpkg.AgentImageRef(image, opts.BaseTag)
 	}
 	if opts.AWS {
-		if opts.Codex {
+		if opts.Runtime == sandboxpkg.RuntimeCodex {
 			return sandboxpkg.CodexSandboxBaseImage
 		}
 		return sandboxpkg.AWSSandboxBaseImage
 	}
-	if opts.Codex {
+	if opts.Runtime == sandboxpkg.RuntimeCodex {
 		return sandboxpkg.CodexSandboxBaseImage
+	}
+	if opts.Runtime == sandboxpkg.RuntimeNewt {
+		return sandboxpkg.NewtSandboxBaseImage
 	}
 	if strings.TrimSpace(opts.BaseTag) != "" {
 		return sandboxpkg.AgentImageForTag(opts.BaseTag)
@@ -622,8 +625,11 @@ func selectedBaseImageForCreateOptions(opts CreateOptions) string {
 }
 
 func agentRuntimeForCreateOptions(opts CreateOptions) string {
-	if opts.Codex {
-		return "codex"
+	if opts.Runtime == sandboxpkg.RuntimeCodex {
+		return sandboxpkg.RuntimeCodex
+	}
+	if opts.Runtime == sandboxpkg.RuntimeNewt {
+		return sandboxpkg.RuntimeNewt
 	}
 	// Lite sandboxes run the native agent's lite-* commands.
 	return sandboxpkg.RuntimeNative

@@ -558,7 +558,7 @@ func TestManagerCreateManagedWithCodexUsesCodexBaseImageAndPreparesRegistry(t *t
 	manager.IDGenerator = func() string { return "sbx_codex" }
 	manager.RegistryPreparer = registry
 
-	view, err := manager.CreateManaged(context.Background(), CreateOptions{Codex: true})
+	view, err := manager.CreateManaged(context.Background(), CreateOptions{Runtime: sandboxpkg.RuntimeCodex})
 	if err != nil {
 		t.Fatalf("CreateManaged() error = %v", err)
 	}
@@ -611,7 +611,7 @@ func TestManagerCreateManagedOnAWSUsesLocalImageAndSkipsRegistry(t *testing.T) {
 
 	view, err := manager.CreateManaged(context.Background(), CreateOptions{
 		AWS:     true,
-		Codex:   true,
+		Runtime: sandboxpkg.RuntimeCodex,
 		BaseTag: "ignored-in-aws-mode",
 	})
 	if err != nil {
@@ -1052,7 +1052,7 @@ func TestManagerRequiresCodexForKnownImage(t *testing.T) {
 		}
 	}
 	const want = "noca-codex:local"
-	if got := selectedBaseImageForCreateOptions(CreateOptions{Codex: true}); got != want {
+	if got := selectedBaseImageForCreateOptions(CreateOptions{Runtime: sandboxpkg.RuntimeCodex}); got != want {
 		t.Fatalf("default Codex image = %q, want %q", got, want)
 	}
 }
@@ -2601,7 +2601,7 @@ func TestManagerCreateManagedUsesExplicitCodexImage(t *testing.T) {
 	manager.RegistryPreparer = fakeRegistryPreparer{}
 	manager.IDGenerator = func() string { return "codex-image" }
 	const image = sandboxpkg.CodexSandboxBaseImage
-	view, err := manager.CreateManaged(t.Context(), CreateOptions{Codex: true, AgentImage: image})
+	view, err := manager.CreateManaged(t.Context(), CreateOptions{Runtime: sandboxpkg.RuntimeCodex, AgentImage: image})
 	if err != nil {
 		t.Fatal(err)
 	}

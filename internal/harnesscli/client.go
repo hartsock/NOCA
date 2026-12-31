@@ -106,6 +106,9 @@ func (c *Client) Start(ctx context.Context, target, taskID, query, runsDir strin
 		if c.AgentRuntime == sandboxpkg.RuntimeCodex {
 			return fmt.Errorf("--approve-tools cannot be used with a Codex sandbox: Codex runs without approval prompts by default")
 		}
+		if c.AgentRuntime == sandboxpkg.RuntimeNewt {
+			return fmt.Errorf("--approve-tools cannot be used with a newt sandbox: newt runs under grants set in its configuration, not approvals")
+		}
 		if c.AgentRuntime != sandboxpkg.RuntimeNative {
 			return fmt.Errorf("--approve-tools requires the native agent runtime")
 		}
@@ -237,7 +240,7 @@ func (c *Client) LiteSessionStatus(ctx context.Context, target string, opts Lite
 }
 
 func (c *Client) ToolCatalog(ctx context.Context, target string, lite bool) (json.RawMessage, error) {
-	if c.AgentRuntime == sandboxpkg.RuntimeCodex {
+	if c.AgentRuntime == sandboxpkg.RuntimeCodex || c.AgentRuntime == sandboxpkg.RuntimeNewt {
 		result, err := c.nativeExec(ctx, target, 60, "", "tools")
 		return json.RawMessage(result.Stdout), err
 	}

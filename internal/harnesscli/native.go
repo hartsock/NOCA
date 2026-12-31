@@ -62,7 +62,7 @@ func (c *Client) nativeAgentArgv(ctx context.Context, target, runsDir string) ([
 	if err := c.validateRuntime(); err != nil {
 		return nil, err
 	}
-	if c.AgentRuntime == sandboxpkg.RuntimeCodex {
+	if c.AgentRuntime == sandboxpkg.RuntimeCodex || c.AgentRuntime == sandboxpkg.RuntimeNewt {
 		return []string{"python3", "/app/run_with_harness.py", "--config", sandboxcfg.ConfigPath, "--state-dir", normalizeRunsDir(runsDir)}, nil
 	}
 	_, err := c.nativeSupportsMCP(ctx, target)
@@ -492,7 +492,7 @@ func (c *Client) nativeWaitStopped(ctx context.Context, target, taskID, runsDir 
 
 func (c *Client) RespondDecision(ctx context.Context, target, taskID, requestID, decision, runsDir string) error {
 	if err := c.validateRuntime(); err != nil {
-		return errors.New("--decision requires a native or Codex task-store sandbox")
+		return errors.New("--decision requires a native, Codex, or newt task-store sandbox")
 	}
 	if c.MCPBroker != nil {
 		if err := c.approveMCP(ctx, target, taskID, requestID, decision, runsDir); err != nil {
