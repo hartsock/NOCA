@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/NVIDIA/NOCA/internal/buildinfo"
 	"github.com/NVIDIA/NOCA/internal/config"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
@@ -20,7 +21,7 @@ var (
 )
 
 var rootCmd = &cobra.Command{
-	Use:          "noca-newt",
+	Use:          buildinfo.CLIName,
 	Short:        "NVIDIA-Labs Open Computer Agent (NOCA) CLI",
 	Long:         "NVIDIA-Labs Open Computer Agent (NOCA) manages agent sandboxes, inference routing, and task execution.",
 	SilenceUsage: true,

@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/NVIDIA/NOCA/internal/buildinfo"
 	"io"
 	"os"
 	"strings"
@@ -318,7 +319,7 @@ func runGatewayStatus(ctx context.Context, stdout io.Writer) error {
 			Lifecycle:    m.Lifecycle,
 			DestroyStage: m.DestroyStage,
 			ServiceState: managedgateway.LifecycleStopped,
-			Diagnostic:   "gateway destruction is incomplete at the state stage; rerun `noca gateway destroy`",
+			Diagnostic:   "gateway destruction is incomplete at the state stage; rerun `" + buildinfo.CLIName + " gateway destroy`",
 		})
 	}
 	reg := gatewayRegistration{Name: m.Name, Endpoint: m.Endpoint, Active: true}
@@ -419,13 +420,13 @@ func writeOptionalGatewayField(stdout io.Writer, label, value string) error {
 func gatewayLifecycleActionError(m managedgateway.Manifest) error {
 	switch m.Lifecycle {
 	case managedgateway.LifecycleProvisioning, managedgateway.LifecycleStarting:
-		return fmt.Errorf("gateway lifecycle is %s; rerun `noca gateway start`", m.Lifecycle)
+		return fmt.Errorf("gateway lifecycle is %s; rerun `"+buildinfo.CLIName+" gateway start`", m.Lifecycle)
 	case managedgateway.LifecycleStopping:
-		return errors.New("gateway lifecycle is stopping; rerun `noca gateway stop`")
+		return errors.New("gateway lifecycle is stopping; rerun `" + buildinfo.CLIName + " gateway stop`")
 	case managedgateway.LifecycleStopped:
-		return errors.New("gateway is stopped; run `noca gateway start`")
+		return errors.New("gateway is stopped; run `" + buildinfo.CLIName + " gateway start`")
 	case managedgateway.LifecycleDestroying:
-		return errors.New("gateway lifecycle is destroying; rerun `noca gateway destroy`")
+		return errors.New("gateway lifecycle is destroying; rerun `" + buildinfo.CLIName + " gateway destroy`")
 	default:
 		return fmt.Errorf("gateway lifecycle %q is not operational", m.Lifecycle)
 	}
@@ -434,7 +435,7 @@ func printNoGatewayConfigured(stdout io.Writer) error {
 	if wantJSON() {
 		return writeJSON(stdout, gatewayStatusView{Status: "not_configured"})
 	}
-	_, err := fmt.Fprintln(stdout, "No gateway configured. Run `noca gateway start`.")
+	_, err := fmt.Fprintln(stdout, "No gateway configured. Run `"+buildinfo.CLIName+" gateway start`.")
 	return err
 }
 

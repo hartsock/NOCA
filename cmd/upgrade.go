@@ -5,6 +5,7 @@ package cmd
 
 import (
 	"errors"
+	"github.com/NVIDIA/NOCA/internal/buildinfo"
 
 	"github.com/spf13/cobra"
 )
@@ -13,7 +14,7 @@ var upgradeCmd = &cobra.Command{
 	Use:   "upgrade",
 	Short: "Self-update to latest version",
 	RunE: func(cmd *cobra.Command, args []string) error {
-		return errors.New("noca upgrade: not implemented")
+		return errors.New(buildinfo.CLIName + " upgrade: not implemented")
 	},
 }
 

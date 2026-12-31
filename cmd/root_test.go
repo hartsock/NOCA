@@ -277,7 +277,7 @@ func TestReadmeMentionsNOCAServicesVersionForBYOVM(t *testing.T) {
 	for _, fragment := range []string{
 		"noca_services_version",
 		"unset, `noca vm add` resolves the latest compatible published service release",
-		"~/.noca/cache/services/",
+		"~/.newt/noca/cache/services/",
 		"starts the packaged service binaries directly",
 	} {
 		if !strings.Contains(text, fragment) {

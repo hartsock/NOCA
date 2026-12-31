@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/NVIDIA/NOCA/internal/buildinfo"
 	"os"
 	"path/filepath"
 
@@ -16,7 +17,7 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-var ErrCredentialMigrationRequired = errors.New("VM credentials require explicit migration: run noca credentials migrate")
+var ErrCredentialMigrationRequired = errors.New("VM credentials require explicit migration: run " + buildinfo.CLIName + " credentials migrate")
 
 func (s *Store) ResolveCredentials(record Record) (Record, error) {
 	if s.Secrets == nil {

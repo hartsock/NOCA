@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/NVIDIA/NOCA/internal/buildinfo"
 	"io"
 	"os/exec"
 	"strings"
@@ -48,7 +49,7 @@ func (r subprocessCommandRunner) RunStreaming(ctx context.Context, progress Prog
 
 func (r subprocessCommandRunner) run(ctx context.Context, progress ProgressFunc, streamStdout bool, stdin string, args ...string) ([]byte, error) {
 	if strings.TrimSpace(r.Binary) == "" {
-		return nil, fmt.Errorf("noca binary path is empty")
+		return nil, fmt.Errorf("%s binary path is empty", buildinfo.CLIName)
 	}
 	fullArgs := append(append([]string{}, r.BaseArgs...), args...)
 	cmd := exec.CommandContext(ctx, r.Binary, fullArgs...)

@@ -5,6 +5,7 @@ package cmd
 
 import (
 	"errors"
+	"github.com/NVIDIA/NOCA/internal/buildinfo"
 
 	"github.com/spf13/cobra"
 )
@@ -13,7 +14,7 @@ var statusCmd = &cobra.Command{
 	Use:   "status",
 	Short: "System health check",
 	RunE: func(cmd *cobra.Command, args []string) error {
-		return errors.New("noca status: not implemented")
+		return errors.New(buildinfo.CLIName + " status: not implemented")
 	},
 }
 

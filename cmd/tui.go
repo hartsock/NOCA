@@ -5,6 +5,7 @@ package cmd
 
 import (
 	"fmt"
+	"github.com/NVIDIA/NOCA/internal/buildinfo"
 	"os"
 
 	"github.com/spf13/cobra"
@@ -22,7 +23,7 @@ var tuiCmd = &cobra.Command{
 		}
 		binary, err := os.Executable()
 		if err != nil {
-			return fmt.Errorf("resolve noca binary: %w", err)
+			return fmt.Errorf("resolve %s binary: %w", buildinfo.CLIName, err)
 		}
 		return tui.Run(cmd.Context(), tui.Options{
 			Binary:   binary,
