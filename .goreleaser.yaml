@@ -4,12 +4,12 @@
 version: 2
 
 release:
-  name_template: "NVIDIA-Labs Open Computer Agent (NOCA) {{ .Tag }}"
+  name_template: "noca-newt {{ .Tag }}"
 
 builds:
   - id: noca
     main: .
-    binary: noca
+    binary: noca-newt
     ldflags:
       - -s -w
       - -X github.com/NVIDIA/NOCA/internal/buildinfo.Version={{.Version}}
@@ -25,7 +25,7 @@ builds:
 archives:
   - id: default
     format: tar.gz
-    name_template: "noca_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    name_template: "noca-newt_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
     files:
       - LICENSE
       - NOTICE

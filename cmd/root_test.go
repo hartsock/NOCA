@@ -48,7 +48,7 @@ func TestRootHelpHidesCompatibilityCommands(t *testing.T) {
 		t.Fatalf("Help() error = %v", err)
 	}
 	help := stdout.String()
-	if !strings.Contains(help, "\n  noca [command]\n") {
+	if !strings.Contains(help, "\n  noca-newt [command]\n") {
 		t.Fatalf("root help has incorrect command name:\n%s", help)
 	}
 	for _, command := range []string{"completion", "login", "logout"} {
@@ -187,8 +187,8 @@ func TestInitConfigReadsNOCAHome(t *testing.T) {
 	viper.Reset()
 	t.Cleanup(func() { cfgFile = oldCfgFile; viper.Reset() })
 
-	dir := filepath.Join(home, ".noca")
-	if err := os.Mkdir(dir, 0o700); err != nil {
+	dir := filepath.Join(home, ".newt", "noca")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
 		t.Fatal(err)
 	}
 	path := filepath.Join(dir, "config.yaml")
@@ -283,5 +283,13 @@ func TestReadmeMentionsNOCAServicesVersionForBYOVM(t *testing.T) {
 		if !strings.Contains(text, fragment) {
 			t.Fatalf("README missing %q", fragment)
 		}
+	}
+}
+
+// TestRootCommandName verifies the fork's CLI is noca-newt so it can sit on
+// the same machine as an official noca (C7).
+func TestRootCommandName(t *testing.T) {
+	if got, want := rootCmd.Name(), "noca-newt"; got != want {
+		t.Fatalf("root command name = %q, want %q", got, want)
 	}
 }

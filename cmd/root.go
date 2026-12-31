@@ -20,7 +20,7 @@ var (
 )
 
 var rootCmd = &cobra.Command{
-	Use:          "noca",
+	Use:          "noca-newt",
 	Short:        "NVIDIA-Labs Open Computer Agent (NOCA) CLI",
 	Long:         "NVIDIA-Labs Open Computer Agent (NOCA) manages agent sandboxes, inference routing, and task execution.",
 	SilenceUsage: true,
@@ -38,7 +38,7 @@ func Execute() {
 func init() {
 	cobra.OnInitialize(initConfig)
 
-	rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file (default ~/.noca/config.yaml)")
+	rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file (default ~/.newt/noca/config.yaml)")
 	rootCmd.PersistentFlags().BoolVarP(&verbose, "verbose", "v", false, "verbose output")
 	rootCmd.PersistentFlags().StringVarP(&output, "output", "o", "text", "output format (text|json)")
 }
