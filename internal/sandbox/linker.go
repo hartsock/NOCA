@@ -25,6 +25,7 @@ var (
 		"/usr/bin/node*",
 		"/usr/bin/python*",
 		"/usr/local/bin/codex*",
+		"/usr/local/bin/newt",
 		"/usr/local/bin/noca-*",
 		"/usr/local/bin/node*",
 		"/usr/local/bin/python*",

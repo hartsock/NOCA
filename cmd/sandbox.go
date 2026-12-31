@@ -787,8 +787,8 @@ func runSandboxEdit(ctx context.Context, stdout io.Writer, target string, parser
 	if err != nil {
 		return err
 	}
-	if record.AgentRuntime == "codex" {
-		return errors.New("sandbox edit parser flags cannot be used with a Codex sandbox")
+	if record.AgentRuntime == sandboxpkg.RuntimeCodex || record.AgentRuntime == sandboxpkg.RuntimeNewt {
+		return errors.New("sandbox edit parser flags cannot be used with a Codex or newt sandbox")
 	}
 
 	runtime, err := resolveRuntimeForSandboxRecord(record, io.Discard)

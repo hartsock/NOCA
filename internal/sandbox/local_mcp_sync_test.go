@@ -830,6 +830,7 @@ network_policies:
         port: 8091
     binaries:
       - path: /usr/local/bin/codex*
+      - path: /usr/local/bin/newt
       - path: /usr/local/lib/node_modules/@openai/codex/bin/codex.js
       - path: /usr/local/bin/python3
       - path: /usr/local/bin/python3.12

@@ -368,6 +368,9 @@ func runTaskStart(cmd *cobra.Command, target string) error {
 	if client.AgentRuntime == sandboxpkg.RuntimeCodex && cmd.Flags().Changed(approveToolsFlagName) {
 		return fmt.Errorf("--approve-tools cannot be used with a Codex sandbox: Codex tools are approved by default (no approval prompts); omit the flag")
 	}
+	if client.AgentRuntime == sandboxpkg.RuntimeNewt && cmd.Flags().Changed(approveToolsFlagName) {
+		return fmt.Errorf("--approve-tools cannot be used with a newt sandbox: newt runs under grants set in its configuration, not approval prompts; omit the flag")
+	}
 	if err := ensureLinkedTarget(target); err != nil {
 		return err
 	}
